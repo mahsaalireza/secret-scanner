@@ -1,25 +1,33 @@
-from scanner import scan_line
 import pytest
-
-def test_reports_password():
-    assert scan_line("password = 1256") == "value assigned to password"
+from scanner import scan_line
 
 
-
-def test_reports_empty():
-    assert scan_line(" '") is None
-
-
-def test_reports_comment_statement_none():
-    assert scan_line("password = password needs to be assigned") is None
-
-@pytest.mark.xfail(reason="token_number is not a secret: known false alarm")
-def test_reports_token_number_None():
-    assert scan_line("token_number ='5'") is None
+def test_value_without_quotes_is_ignored():
+    assert scan_line("password = 1256") is None
 
 
-if __name__ == "__main__":
-    test_reports_empty()
-    test_reports_comment_statement_none()
-    test_reports_token_number_None()
-    test_reports_password()
+def test_empty_quoted_value_is_ignored():
+    assert scan_line('password = ""') is None
+
+
+def test_quoted_password_is_found():
+    assert scan_line('password = "hunter2"') is not None
+
+
+def test_uppercase_name_is_found():
+    assert scan_line('DB_PASSWORD = "s3cr3t!"') is not None
+
+
+def test_word_password_inside_a_message_is_ignored():
+    assert scan_line('message = "wrong password"') is None
+
+
+def test_secret_value_is_not_shown_in_the_reason():
+    result = scan_line('api_key = "abc123SECRET"')
+    assert result is not None
+    assert "abc123SECRET" not in str(result)
+
+
+@pytest.mark.xfail(reason="known false alarm: 'token' in a name that holds a normal value")
+def test_token_number_is_not_a_secret():
+    assert scan_line("token_number = '5'") is None
