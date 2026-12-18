@@ -31,3 +31,15 @@ def test_secret_value_is_not_shown_in_the_reason():
 @pytest.mark.xfail(reason="known false alarm: 'token' in a name that holds a normal value")
 def test_token_number_is_not_a_secret():
     assert scan_line("token_number = '5'") is None
+
+
+#Test results 
+
+# test_scanner.py::test_value_without_quotes_is_ignored PASSED          [ 14%]
+# test_scanner.py::test_empty_quoted_value_is_ignored PASSED            [ 28%]
+# test_scanner.py::test_quoted_password_is_found PASSED                 [ 42%]
+# test_scanner.py::test_uppercase_name_is_found PASSED                  [ 57%]
+# test_scanner.py::test_word_password_inside_a_message_is_ignored PASSED [ 71%]
+# test_scanner.py::test_secret_value_is_not_shown_in_the_reason PASSED  [ 85%]
+# test_scanner.py::test_token_number_is_not_a_secret XFAIL (known f...) [100%]
+ 
